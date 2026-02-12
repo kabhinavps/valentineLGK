@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Puzzle 💖</title>
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #ffd6e8, #ffeef5);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+#container { text-align: center; }
+#puzzle {
+  width: 360px;
+  height: 360px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 4px;
+  margin: auto;
+}
+.tile {
+  background-image: url("image.jpg");
+  background-size: 360px 360px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.tile:active { transform: scale(0.95); }
+#question { display: none; }
+h2 { color: #ff3366; font-size: 28px; }
+#buttons { position: relative; height: 100px; margin-top: 20px; }
+button {
+  font-size: 20px;
+  padding: 12px 28px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+}
+#yes { background: #ff4d79; color: white; }
+#no { position: absolute; background: #ccc; left: 180px; }
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div id="container">
+  <div id="puzzle"></div>
+  <div id="question">
+    <h2>Will you be my Valentine? 💕</h2>
+    <div id="buttons">
+      <button id="yes">Yes</button>
+      <button id="no">No</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const puzzle = document.getElementById("puzzle");
+const question = document.getElementById("question");
+const size = 3;
+let tiles = [];
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+}
+
+function initPuzzle(){
+  puzzle.innerHTML="";
+  tiles=[...Array(9).keys()];
+  shuffle(tiles);
+  tiles.forEach((p,i)=>{
+    const t=document.createElement("div");
+    t.className="tile";
+    const x=p%3,y=Math.floor(p/3);
+    t.style.backgroundPosition=`-${x*120}px -${y*120}px`;
+    t.onclick=()=>swap(i);
+    puzzle.appendChild(t);
+  });
+}
+
+function swap(i){
+  const j=tiles.indexOf(8);
+  [tiles[i],tiles[j]]=[tiles[j],tiles[i]];
+  initFromState();
+  checkSolved();
+}
+
+function initFromState(){
+  puzzle.innerHTML="";
+  tiles.forEach((p,i)=>{
+    const t=document.createElement("div");
+    t.className="tile";
+    const x=p%3,y=Math.floor(p/3);
+    t.style.backgroundPosition=`-${x*120}px -${y*120}px`;
+    t.onclick=()=>swap(i);
+    puzzle.appendChild(t);
+  });
+}
+
+function checkSolved(){
+  if(tiles.every((v,i)=>v===i)){
+    puzzle.style.display="none";
+    question.style.display="block";
+  }
+}
+
+initPuzzle();
+
+const noBtn=document.getElementById("no");
+function dodge(){
+  noBtn.style.left=Math.random()*240+"px";
+  noBtn.style.top=Math.random()*60+"px";
+}
+noBtn.addEventListener("mouseenter",dodge);
+noBtn.addEventListener("touchstart",dodge);
+
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let confetti=[];
+
+function launchConfetti(){
+  confetti=[];
+  for(let i=0;i<150;i++){
+    confetti.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      r:Math.random()*6+4,
+      d:Math.random()*5+2,
+      c:`hsl(${Math.random()*360},100%,70%)`
+    });
+  }
+  animate();
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confetti.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.c;
+    ctx.fill();
+    p.y+=p.d;
+    if(p.y>canvas.height) p.y=0;
+  });
+  requestAnimationFrame(animate);
+}
+
+document.getElementById("yes").onclick=()=>{
+  launchConfetti();
+  alert("I knew you'd say YES 💖");
+};
+</script>
+
+</body>
+</html>
